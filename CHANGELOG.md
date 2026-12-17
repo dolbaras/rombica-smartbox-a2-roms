@@ -8,6 +8,17 @@
 
 ## Русский
 
+### v1.4 — 2026-12-17 — Android 9 (ATV и AOSP), вторая ревизия платы
+**ADB с подтверждением.** В SlimBOX `ro.adb.secure=0`: любой в той же сети получал root-оболочку на порту 5555. Теперь при первом подключении каждого компьютера на экране появляется окно «Отладка по USB» с отпечатком ключа (проверено на приставке: новый ключ — `unauthorized`, после «OK» — `device`). После подтверждения adb остаётся root, как в SlimBOX. Без экрана ключ можно положить в `/data/misc/adb/adb_keys`.
+
+**Вторая ревизия платы — VPM0822** (шасси старше: Amlogic S905X, родная прошивка FW_Smart_Box_A2_221031, плата p212, Mali-450 MP3). Отдельные образы `rombica_a2_vpm0822_android9_*` и загрузчик собраны по родной прошивке этой ревизии: её BL2/BL30, дерево устройств из SlimBOX p212 с данными родной прошивки, то же ядро, U-Boot и Android. **На железе не проверены** (у автора такой приставки нет). Неизвестно: модуль Wi-Fi этой ревизии, Bluetooth, объём ОЗУ; частота CPU — родная, до 1,2 ГГц.
+
+**Сборка и инструменты**
+- `build.sh` и генератор дерева устройств выбирают ревизию по родной прошивке, которую им дали. У образов VPN0123 ядро, загрузчик и дерево устройств побайтно те же, что в v1.3; в разделах system, vendor и product те же файлы, меняются `ro.adb.secure`, описание сборки и текст CHANGELOG в vendor.
+- `tools/flash_delta_adb.py`: обновление Android на работающей приставке по сети (сравнивает system/vendor/product/odm блоками по 1 МиБ, пишет только отличающиеся, проверяет чтением с диска).
+
+**Обновление:** полной установкой. С v1.3 на VPN0123 можно и по сети через `flash_delta_adb.py` (так обновлена приставка автора).
+
 ### v1.3 — 2026-10-08 — Android 9 (ATV и AOSP)
 **Мониторы ПК.** Монитор 1280×1024 через переходник HDMI-VGA показывал «вход не поддерживается»: Android выбирал 1080p, а режимы VESA ядро настраивало с неверной частотой. Теперь:
 - загрузчик выводит режим, который поддерживает подключённый монитор или ТВ (по EDID), в том числе VESA: логотип виден и на мониторе, меню загрузки не растягивается;
@@ -47,6 +58,17 @@
 ---
 
 ## English
+
+### v1.4 — 2026-12-17 — Android 9 (ATV and AOSP), a second board revision
+**ADB with confirmation.** SlimBOX ships `ro.adb.secure=0`: anyone in the same network got a root shell on port 5555. Now the first connection of each computer shows the "USB debugging" dialog with the key fingerprint (tested on a box: a new key is `unauthorized`, after OK it is `device`). After the confirmation adb is still root, as in SlimBOX. Without a screen the key can be put into `/data/misc/adb/adb_keys`.
+
+**A second board revision, VPM0822** (older chassis: Amlogic S905X, stock firmware FW_Smart_Box_A2_221031, board p212, Mali-450 MP3). Separate images `rombica_a2_vpm0822_android9_*` and a bootloader, built from that revision's stock firmware: its BL2/BL30, the device tree from SlimBOX p212 with the stock firmware's data, the same kernel, U-Boot and Android. **Not tested on hardware** (the author has no such box). Not known: the Wi-Fi module of that revision, Bluetooth, the RAM size; the CPU stays at the stock table, up to 1.2 GHz.
+
+**Build and tools**
+- `build.sh` and the device tree generator pick the revision from the stock firmware they are given. For VPN0123 the kernel, bootloader and device tree are byte-identical to v1.3; system, vendor and product hold the same files, only `ro.adb.secure`, the build description and the CHANGELOG text in vendor change.
+- `tools/flash_delta_adb.py`: update Android on a running box over the network (compares system/vendor/product/odm in 1 MiB blocks, writes only the changed ones, verifies by reading back from the disk).
+
+**Update:** by a full install. From v1.3 on a VPN0123 it can also be done over the network with `flash_delta_adb.py` (this is how the author's box was updated).
 
 ### v1.3 — 2026-10-08 — Android 9 (ATV and AOSP)
 **PC monitors.** A 1280×1024 monitor behind an HDMI-VGA adapter showed "input not supported": Android picked 1080p and the kernel set up VESA modes with a wrong clock. Now:

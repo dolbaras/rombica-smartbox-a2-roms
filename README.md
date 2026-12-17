@@ -9,7 +9,11 @@
 Неофициальные прошивки для ТВ-приставки **Rombica SmartBox A2** (Amlogic S905L2, 1 ГБ LPDDR3): **Android 9** на основе SlimBOX 9.20 в двух вариантах — **ATV** (интерфейс Android TV) и **AOSP** (обычный лаунчер), и **Armbian** (Debian 12) на microSD с меню выбора системы при включении.
 
 ### Скачать
-Вкладка **[Releases](../../releases)**: прошивки Android (zip с образом для USB Burning Tool), отдельно загрузчик, образы Armbian, RustDesk с аппаратным декодированием, `INSTALL.txt` и `SHA256SUMS`. История изменений — [CHANGELOG.md](CHANGELOG.md).
+Вкладка **[Releases](../../releases)**:
+- **v1.4** — прошивки Android (zip с образом для USB Burning Tool) для обеих ревизий платы, отдельно загрузчики, `INSTALL.txt`, `CHANGELOG` и `SHA256SUMS`;
+- **v1.3** — образы Armbian v1.2 и RustDesk с аппаратным декодированием (в v1.4 они не менялись, поэтому не загружены повторно).
+
+История изменений — [CHANGELOG.md](CHANGELOG.md).
 
 ### Особенности
 - **Загрузчик и ядро собраны из исходников под S905L2:** процессор до 1,512 ГГц (в родной прошивке 1,2 ГГц), microSD в режиме high speed, звук с точной частотой, двухцветный индикатор с выбором роли каждого цвета.
@@ -21,7 +25,10 @@
 - Тепловая защита процессора работает всегда: «оптимизация приложений» Amlogic, которая отключала её для бенчмарков, выключена.
 
 ### Перед установкой
-- Только для **Rombica SmartBox A2 с платой S905X_EMCP_V12 / шасси VPN0123** (наклейка снизу). На другой ревизии загрузчик может не запустить память.
+- Образ строго для своей ревизии платы S905X_EMCP_V12, номер шасси — на наклейке снизу:
+  - **VPN0123** (Amlogic S905L2, родная прошивка VPLT-02.A7): `rombica_a2_android9_*` — **проверены на приставке**;
+  - **VPM0822** (Amlogic S905X, родная прошивка FW_Smart_Box_A2_221031): `rombica_a2_vpm0822_android9_*` — **не проверены**, у автора такой приставки нет. Собраны по родной прошивке этой ревизии; неизвестно, заработает ли Wi-Fi (модуль может отличаться от AP6181), и какой у неё объём ОЗУ. Снимите бэкап eMMC, лучше иметь UART и прислать лог загрузки в Issues.
+  - Образ чужой ревизии не запустится.
 - Установка Android **стирает всю память приставки**. Заводские ключи (MAC и т. п.) сохраняются.
 - Нужны кабель USB A–A и зубочистка: кнопка reset — внутри гнезда AV.
 
@@ -30,13 +37,15 @@
    ```bash
    git clone https://github.com/dolbaras/rombica-smartbox-a2-port
    cd rombica-smartbox-a2-port/port
-   unzip ~/Загрузки/rombica_a2_android9_atv_v1.3.zip      # или ..._aosp_v1.3.zip
-   tools/install_firmware.sh rombica_a2_android9_atv_v1.3.img
+   unzip ~/Загрузки/rombica_a2_android9_atv_v1.4.zip      # или ..._aosp_v1.4.zip; для VPM0822 — rombica_a2_vpm0822_android9_*
+   tools/install_firmware.sh rombica_a2_android9_atv_v1.4.img
    ```
 2. Соедините приставку с ПК кабелем USB A–A. Выдерните питание, зажмите reset в гнезде AV, вставьте питание и держите кнопку ещё 5–8 секунд.
 3. Дождитесь «INSTALL OK»: каждый раздел приставка сверяет по sha1. Первый запуск — несколько минут.
 
-Windows: образ `.img` из zip открывается в Amlogic USB Burning Tool (не проверялось). Обновление с v1.0–v1.2 и переход между ATV и AOSP — только полной установкой. Подробно — `INSTALL.txt` в релизе.
+Windows: образ `.img` из zip открывается в Amlogic USB Burning Tool (не проверялось). Обновление с v1.0–v1.3 и переход между ATV и AOSP — только полной установкой. Подробно — `INSTALL.txt` в релизе.
+
+**Подключение по adb (с v1.4).** Первое подключение каждого компьютера нужно подтвердить на экране приставки («Отладка по USB»; «Всегда разрешать» запоминает компьютер). Если экрана под рукой нет, ключ можно положить в `/data/misc/adb/adb_keys`.
 
 ### Armbian на microSD
 1. Карта от 8 ГБ (server) или 16 ГБ (desktop), лучше новая и известной марки.
@@ -47,11 +56,12 @@ Windows: образ `.img` из zip открывается в Amlogic USB Burnin
 **Не запускайте `armbian-install`:** он перезапишет eMMC и сотрёт Android.
 
 ### Известные проблемы
-- **ADB по сети открыт без подтверждения и с правами root** (порт 5555), как в SlimBOX. Не подключайте приставку к чужим и общественным сетям.
+- **ADB по сети** (порт 5555) с v1.4 требует подтверждения на экране, но после него даёт root (как в SlimBOX). Всё равно не подключайте приставку к чужим и общественным сетям.
 - AC3 / E-AC3 не декодируются (у чипа нет лицензии Dolby): используйте передачу по HDMI на ТВ или ресивер, Kodi или VLC.
 - VP9 выше 720p и AV1 недоступны, поэтому YouTube — до 1080p.
 - Wi-Fi AP6181 — 2,4 ГГц, один поток, реально до ~3 МБ/с; Bluetooth в модуле нет.
-- Armbian в релизе — образы v1.2: звук, Wi-Fi и индикатор в них держатся на обходных решениях, которые в исходниках v1.3 заменены правильными; образ v1.3 ещё не проверен.
+- Armbian в релизе v1.3 — образы v1.2: звук, Wi-Fi и индикатор в них держатся на обходных решениях, которые в исходниках v1.3 заменены правильными; образ v1.3 ещё не проверен.
+- v1.4 проверена на приставке обновлением по сети (AOSP); чистая установка v1.4, ATV на приставке и образы VPM0822 не проверялись.
 
 ### Сборка
 Исходники, установщик и подробное описание всех правок: [rombica-smartbox-a2-port](https://github.com/dolbaras/rombica-smartbox-a2-port).
@@ -72,7 +82,11 @@ SlimBOX 9.20 (пользовательская часть Android), исходн
 Unofficial firmware for the **Rombica SmartBox A2** TV box (Amlogic S905L2, 1 GB LPDDR3): **Android 9** based on SlimBOX 9.20 in two flavours, **ATV** (Android TV interface) and **AOSP** (regular launcher), and **Armbian** (Debian 12) on microSD with a boot menu.
 
 ### Download
-The **[Releases](../../releases)** tab: Android firmware (a zip with the USB Burning Tool image), the bootloader on its own, Armbian images, RustDesk with hardware decoding, `INSTALL.txt` and `SHA256SUMS`. History of changes: [CHANGELOG.md](CHANGELOG.md).
+The **[Releases](../../releases)** tab:
+- **v1.4**: Android firmware (a zip with the USB Burning Tool image) for both board revisions, the bootloaders on their own, `INSTALL.txt`, the `CHANGELOG` files and `SHA256SUMS`;
+- **v1.3**: the Armbian v1.2 images and RustDesk with hardware decoding (unchanged in v1.4, so not uploaded again).
+
+History of changes: [CHANGELOG.md](CHANGELOG.md).
 
 ### Highlights
 - **Bootloader and kernel built from source for the S905L2:** CPU up to 1.512 GHz (1.2 GHz on the stock firmware), microSD in high speed mode, audio at the exact rate, the bi-colour front LED with a role per colour.
@@ -84,7 +98,10 @@ The **[Releases](../../releases)** tab: Android firmware (a zip with the USB Bur
 - CPU thermal protection always works: Amlogic's "app optimization", which switched it off for benchmarks, is disabled.
 
 ### Before flashing
-- Only for the **Rombica SmartBox A2 with the S905X_EMCP_V12 board / chassis VPN0123** (label underneath). On another revision the bootloader may fail to start the memory.
+- An image is only for its own revision of the S905X_EMCP_V12 board; the chassis number is on the label underneath:
+  - **VPN0123** (Amlogic S905L2, stock firmware VPLT-02.A7): `rombica_a2_android9_*`, **tested on a box**;
+  - **VPM0822** (Amlogic S905X, stock firmware FW_Smart_Box_A2_221031): `rombica_a2_vpm0822_android9_*`, **untested**, the author has no such box. Built from that revision's stock firmware; whether Wi-Fi works (the module may differ from the AP6181) and how much RAM it has are unknown. Back up the eMMC, ideally have a UART and send the boot log to Issues.
+  - An image for the other revision will not start.
 - Installing Android **erases the whole eMMC**. Factory keys (MAC etc.) are kept.
 - You need a USB A–A cable and a toothpick: the reset button is inside the AV jack.
 
@@ -93,13 +110,15 @@ The **[Releases](../../releases)** tab: Android firmware (a zip with the USB Bur
    ```bash
    git clone https://github.com/dolbaras/rombica-smartbox-a2-port
    cd rombica-smartbox-a2-port/port
-   unzip ~/Downloads/rombica_a2_android9_atv_v1.3.zip     # or ..._aosp_v1.3.zip
-   tools/install_firmware.sh rombica_a2_android9_atv_v1.3.img
+   unzip ~/Downloads/rombica_a2_android9_atv_v1.4.zip     # or ..._aosp_v1.4.zip; for VPM0822 rombica_a2_vpm0822_android9_*
+   tools/install_firmware.sh rombica_a2_android9_atv_v1.4.img
    ```
 2. Connect the box to the PC with the USB A–A cable. Unplug the power, hold reset inside the AV jack, plug the power in and keep holding for 5–8 seconds.
 3. Wait for "INSTALL OK": the box checks every partition against its sha1. The first boot takes a few minutes.
 
-Windows: the `.img` from the zip opens in the Amlogic USB Burning Tool (not tested). Updating from v1.0–v1.2 and switching between ATV and AOSP needs a full install. Details: `INSTALL.txt` in the release (Russian).
+Windows: the `.img` from the zip opens in the Amlogic USB Burning Tool (not tested). Updating from v1.0–v1.3 and switching between ATV and AOSP needs a full install. Details: `INSTALL.txt` in the release (Russian).
+
+**adb (since v1.4).** The first connection from each computer must be confirmed on the box's screen ("USB debugging"; "Always allow" remembers the computer). Without a screen, put the key into `/data/misc/adb/adb_keys`.
 
 ### Armbian on microSD
 1. A card of 8 GB (server) or 16 GB (desktop), preferably new and of a known brand.
@@ -110,11 +129,12 @@ Windows: the `.img` from the zip opens in the Amlogic USB Burning Tool (not test
 **Do not run `armbian-install`:** it overwrites the eMMC and erases Android.
 
 ### Known issues
-- **Network ADB is open without authorisation and with root** (port 5555), as in SlimBOX. Keep the box off untrusted and public networks.
+- **Network ADB** (port 5555) needs a confirmation on the screen since v1.4, but gives root after it (as in SlimBOX). Still keep the box off untrusted and public networks.
 - AC3 / E-AC3 are not decoded (the chip has no Dolby licence): use HDMI passthrough to a TV or receiver, Kodi or VLC.
 - No VP9 above 720p and no AV1, so YouTube tops out at 1080p.
 - Wi-Fi AP6181: 2.4 GHz, one stream, about 3 MB/s in practice; the module has no Bluetooth.
-- Armbian in the release is the v1.2 images: their audio, Wi-Fi and LED rely on workarounds that the v1.3 sources replace with proper fixes; the v1.3 image is not tested yet.
+- Armbian in the v1.3 release is the v1.2 images: their audio, Wi-Fi and LED rely on workarounds that the v1.3 sources replace with proper fixes; the v1.3 image is not tested yet.
+- v1.4 was tested on a box by a network update (AOSP); a clean v1.4 install, ATV on the box and the VPM0822 images were not tested.
 
 ### Build
 Sources, the installer and a full write-up of every change: [rombica-smartbox-a2-port](https://github.com/dolbaras/rombica-smartbox-a2-port).
