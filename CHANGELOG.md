@@ -13,6 +13,8 @@
 
 **Вторая ревизия платы — VPM0822** (шасси старше: Amlogic S905X, родная прошивка FW_Smart_Box_A2_221031, плата p212, Mali-450 MP3). Отдельные образы `rombica_a2_vpm0822_android9_*` и загрузчик собраны по родной прошивке этой ревизии: её BL2/BL30, дерево устройств из SlimBOX p212 с данными родной прошивки, то же ядро, U-Boot и Android. **На железе не проверены** (у автора такой приставки нет). Неизвестно: модуль Wi-Fi этой ревизии, Bluetooth, объём ОЗУ; частота CPU — родная, до 1,2 ГГц.
 
+**RustDesk 1.5.5 с аппаратным декодированием** (отдельный APK `rustdesk-1.5.5-a2hw-armeabi-v7a.apk`, 2026-12-18). Новая версия официального клиента (1.5.5 от 08.12.2026) с нашими правками: аппаратный декодер Amlogic выводит кадр прямо в текстуру Flutter. Встаёт поверх нашей сборки 1.4.9 командой `adb install -r`: пакет и подпись те же, versionCode выше, ID, пароль и адресная книга сохраняются (проверено на приставке: контрольные суммы всех файлов данных до и после совпали, список ПК на месте). Работа в живом сеансе с декодированием на 1.5.5 ещё не проверялась.
+
 **Сборка и инструменты**
 - `build.sh` и генератор дерева устройств выбирают ревизию по родной прошивке, которую им дали. У образов VPN0123 ядро, загрузчик и дерево устройств побайтно те же, что в v1.3; в разделах system, vendor и product те же файлы, меняются `ro.adb.secure`, описание сборки и текст CHANGELOG в vendor.
 - `tools/flash_delta_adb.py`: обновление Android на работающей приставке по сети (сравнивает system/vendor/product/odm блоками по 1 МиБ, пишет только отличающиеся, проверяет чтением с диска).
@@ -63,6 +65,8 @@
 **ADB with confirmation.** SlimBOX ships `ro.adb.secure=0`: anyone in the same network got a root shell on port 5555. Now the first connection of each computer shows the "USB debugging" dialog with the key fingerprint (tested on a box: a new key is `unauthorized`, after OK it is `device`). After the confirmation adb is still root, as in SlimBOX. Without a screen the key can be put into `/data/misc/adb/adb_keys`.
 
 **A second board revision, VPM0822** (older chassis: Amlogic S905X, stock firmware FW_Smart_Box_A2_221031, board p212, Mali-450 MP3). Separate images `rombica_a2_vpm0822_android9_*` and a bootloader, built from that revision's stock firmware: its BL2/BL30, the device tree from SlimBOX p212 with the stock firmware's data, the same kernel, U-Boot and Android. **Not tested on hardware** (the author has no such box). Not known: the Wi-Fi module of that revision, Bluetooth, the RAM size; the CPU stays at the stock table, up to 1.2 GHz.
+
+**RustDesk 1.5.5 with hardware decoding** (a separate APK, `rustdesk-1.5.5-a2hw-armeabi-v7a.apk`, 2026-12-18). The new official client (1.5.5 of 2026-12-08) with our changes: the Amlogic hardware decoder renders straight into a Flutter texture. It installs over our 1.4.9 build with `adb install -r`: same package and signature, a higher versionCode, and the ID, password and address book are kept (tested on a box: the checksums of all data files before and after match, the list of PCs is there). A live session with decoding on 1.5.5 has not been tested yet.
 
 **Build and tools**
 - `build.sh` and the device tree generator pick the revision from the stock firmware they are given. For VPN0123 the kernel, bootloader and device tree are byte-identical to v1.3; system, vendor and product hold the same files, only `ro.adb.secure`, the build description and the CHANGELOG text in vendor change.

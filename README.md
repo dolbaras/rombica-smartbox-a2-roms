@@ -10,8 +10,8 @@
 
 ### Скачать
 Вкладка **[Releases](../../releases)**:
-- **v1.4** — прошивки Android (zip с образом для USB Burning Tool) для обеих ревизий платы, отдельно загрузчики, `INSTALL.txt`, `CHANGELOG` и `SHA256SUMS`;
-- **v1.3** — образы Armbian v1.2 и RustDesk с аппаратным декодированием (в v1.4 они не менялись, поэтому не загружены повторно).
+- **v1.4** — прошивки Android (zip с образом для USB Burning Tool) для обеих ревизий платы, отдельно загрузчики, **RustDesk 1.5.5 с аппаратным декодированием**, `INSTALL.txt`, `CHANGELOG` и `SHA256SUMS`;
+- **v1.3** — образы Armbian v1.2 (в v1.4 не менялись, поэтому не загружены повторно) и прежний RustDesk 1.4.9.
 
 История изменений — [CHANGELOG.md](CHANGELOG.md).
 
@@ -83,8 +83,8 @@ Unofficial firmware for the **Rombica SmartBox A2** TV box (Amlogic S905L2, 1 GB
 
 ### Download
 The **[Releases](../../releases)** tab:
-- **v1.4**: Android firmware (a zip with the USB Burning Tool image) for both board revisions, the bootloaders on their own, `INSTALL.txt`, the `CHANGELOG` files and `SHA256SUMS`;
-- **v1.3**: the Armbian v1.2 images and RustDesk with hardware decoding (unchanged in v1.4, so not uploaded again).
+- **v1.4**: Android firmware (a zip with the USB Burning Tool image) for both board revisions, the bootloaders on their own, **RustDesk 1.5.5 with hardware decoding**, `INSTALL.txt`, the `CHANGELOG` files and `SHA256SUMS`;
+- **v1.3**: the Armbian v1.2 images (unchanged in v1.4, so not uploaded again) and the previous RustDesk 1.4.9.
 
 History of changes: [CHANGELOG.md](CHANGELOG.md).
 
